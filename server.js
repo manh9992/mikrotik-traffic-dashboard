@@ -47,6 +47,7 @@ const OID_IF_HC_OUT = '1.3.6.1.2.1.31.1.1.1.10';     // ifHCOutOctets (64-bit tx
 // Previous counters for delta calculation
 let prevCounters = {}; // { "wan1": { rx: BigInt, tx: BigInt }, ... }
 let dailyAccum = {};   // { "wan1": { dl: 0, ul: 0 }, ... } in KB
+let telegramSentDate = '';  // Track which day's report was already sent
 
 // Load daily accum from today's history entry if exists
 function loadDailyAccum() {
@@ -185,10 +186,14 @@ async function pollSNMP() {
           if (totalKb > 0) {
             
             // --- TELEGRAM INJECTION ---
-            try {
-              sendTelegramReports(localNow);
-            } catch (err) {
-              console.error("[TELEGRAM] Error scheduling reports:", err);
+            const yestStr = new Date(localNow.getTime() - 86400000).toISOString().slice(0, 10);
+            if (telegramSentDate !== yestStr) {
+              try {
+                sendTelegramReports(localNow);
+                telegramSentDate = yestStr;
+              } catch (err) {
+                console.error("[TELEGRAM] Error scheduling reports:", err);
+              }
             }
             // --- END TELEGRAM INJECTION ---
             console.log(`[SNMP] Midnight reset - new day ${dateStr}`);
