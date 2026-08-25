@@ -59,6 +59,9 @@ MikroTik Traffic Dashboard là một ứng dụng Node.js hiện đại, nhẹ n
 4. Bấm **Lưu cấu hình**. Trang web sẽ tự động khởi động lại.
 5. Bấm nút **"Cài đặt MikroTik"** để copy lệnh bật SNMP dán vào Terminal của Winbox là xong!
 
+> **⚠️ LƯU Ý QUAN TRỌNG KHI ĐỔI ROUTER HOẶC ĐỔI CỔNG MẠNG:**
+> Khi cấu hình lại qua giao diện Web hoặc file `config.json`, bạn CHỈ ĐƯỢC PHÉP thay đổi thông số **"Tên cổng MikroTik"** (`mk_name`) thành tên cổng vật lý mới. **Tuyệt đối không được thay đổi "Mã ID"** (`id`), nếu không toàn bộ biểu đồ lịch sử đo đạc trước đó sẽ bị mất kết nối và hiển thị là 0!
+
 ---
 
 <h1 id="english-version">MikroTik Traffic Dashboard v3.0.1 (English)</h1>

@@ -27,13 +27,21 @@ let history = {};
 if (fs.existsSync(HISTORY_FILE)) {
   try { history = JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8')); } catch(e) { history = {}; }
 }
-function saveHistory() { fs.writeFileSync(HISTORY_FILE, JSON.stringify(history, null, 2)); }
+function saveHistory() {
+  const tmpFile = HISTORY_FILE + '.tmp';
+  fs.writeFileSync(tmpFile, JSON.stringify(history, null, 2));
+  fs.renameSync(tmpFile, HISTORY_FILE);
+}
 
 let hourly = {};
 if (fs.existsSync(HOURLY_FILE)) {
   try { hourly = JSON.parse(fs.readFileSync(HOURLY_FILE, 'utf8')); } catch(e) { hourly = {}; }
 }
-function saveHourly() { fs.writeFileSync(HOURLY_FILE, JSON.stringify(hourly, null, 2)); }
+function saveHourly() {
+  const tmpFile = HOURLY_FILE + '.tmp';
+  fs.writeFileSync(tmpFile, JSON.stringify(hourly, null, 2));
+  fs.renameSync(tmpFile, HOURLY_FILE);
+}
 
 // --- SNMP Interface Index Cache ---
 let ifIndexCache = {}; // { "WAN_FPT": 3, "WAN_VIETTEL": 4, ... }
