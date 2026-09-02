@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Network Traffic Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="/vendor/chart.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,13 +22,9 @@
       </div>
     </div>
     <div class="header-right" style="display:flex; gap:15px; align-items:center;">
-      <button class="setup-btn" id="btnSysConfig" onclick="openSysConfigModal()">
+      <button class="setup-btn" id="btnSysConfig" data-action="openSysConfigModal">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         Hệ thống
-      </button>
-      <button class="setup-btn" id="btnSetup" onclick="openSetupModal()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        Cài đặt MikroTik
       </button>
       <div class="status-badge" id="statusBadge" title="Đang kiểm tra kết nối...">
         <span class="status-dot" id="statusDot"></span>
@@ -40,6 +34,7 @@
   </header>
 
   <main>
+    <p id="errorBanner" class="error-message" role="alert" hidden></p>
     <!-- Dynamic Today Summary Cards -->
     <section class="summary-section" id="summarySection"></section>
 
@@ -119,34 +114,10 @@
     </section>
   </main>
 
-  <!-- Setup Modal -->
-  <div id="setupModal" class="modal">
-    <div class="modal-content">
-      <span class="close" onclick="closeSetupModal()">&times;</span>
-      <h2>Hướng dẫn kết nối MikroTik</h2>
-      <p>Dashboard sử dụng <strong>SNMP</strong> (an toàn 100% cho NAND) và <strong>REST API</strong> để giao tiếp.</p>
-      
-      <div class="script-section">
-        <h3>1. Bật SNMP (Bắt buộc)</h3>
-        <p>Copy lệnh dưới đây dán vào Terminal trên MikroTik để bật SNMP (Đã tự động điền IP của server Dashboard):</p>
-        <textarea id="scriptCollector" readonly></textarea>
-        <p><em>Lệnh này bật SNMP và giới hạn chỉ IP của máy chủ này mới được quyền đọc.</em></p>
-      </div>
-
-      <div class="script-section" style="margin-top: 25px;">
-        <h3>2. Bật REST API</h3>
-        <p>REST API dùng để kiểm tra kết nối. Chạy lệnh sau nếu chưa bật:</p>
-        <textarea id="scriptReporter" readonly style="height: 60px;">/ip service set api disabled=no
-/ip service set api-ssl disabled=no
-/ip service set www disabled=no</textarea>
-      </div>
-    </div>
-  </div>
-
   <!-- System Config Modal -->
   <div id="sysConfigModal" class="modal">
     <div class="modal-content config-modal-content">
-      <span class="close" onclick="closeSysConfigModal()">&times;</span>
+      <span class="close" data-action="closeSysConfigModal">&times;</span>
       <h2>Cấu hình Hệ thống</h2>
       <p>Cập nhật kết nối Router và định nghĩa các đường truyền mạng.</p>
       
@@ -154,16 +125,16 @@
         <h3>1. Thông tin MikroTik</h3>
         <div class="config-grid">
           <div class="input-group">
-            <label>IP Address <span style="font-weight:normal;color:#94a3b8;font-size:0.75rem;">(Để trống nếu không đổi)</span></label>
+            <label for="cfgIp">IP Address <span style="font-weight:normal;color:#94a3b8;font-size:0.75rem;">(Để trống nếu không đổi)</span></label>
             <input type="text" id="cfgIp" placeholder="192.168.1.1" />
           </div>
           <div class="input-group">
-            <label>API User <span style="font-weight:normal;color:#94a3b8;font-size:0.75rem;">(Để trống nếu không đổi)</span></label>
-            <input type="text" id="cfgUser" placeholder="admin" />
+            <label for="cfgCommunity">SNMP community (để trống nếu không đổi)</label>
+            <input type="password" id="cfgCommunity" autocomplete="off" placeholder="Bắt buộc nhập khi đổi IP" />
           </div>
           <div class="input-group">
-            <label>API Password <span style="font-weight:normal;color:#94a3b8;font-size:0.75rem;">(Để trống nếu không đổi)</span></label>
-            <input type="password" id="cfgPass" placeholder="***" />
+            <label for="cfgAdminToken">Mã quản trị Dashboard</label>
+            <input type="password" id="cfgAdminToken" autocomplete="off" placeholder="Mã trong .admin-token hoặc DASHBOARD_ADMIN_TOKEN" />
           </div>
         </div>
       </div>
@@ -171,7 +142,7 @@
       <div class="config-section" style="margin-top: 20px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
           <h3>2. Danh sách Đường truyền (Interfaces)</h3>
-          <button class="setup-btn" onclick="addInterfaceRow()">+ Thêm đường truyền</button>
+          <button class="setup-btn" data-action="addInterfaceRow">+ Thêm đường truyền</button>
         </div>
         <div class="interface-list-header">
           <div>ID (Mã)</div>
@@ -183,10 +154,11 @@
         <div id="interfaceList"></div>
       </div>
       
+      <p id="cfgFeedback" class="error-message" role="status"></p>
       <div style="margin-top: 25px; display:flex; justify-content:flex-end; gap: 15px;">
-        <button class="setup-btn" id="btnTestConn" style="background:#3b82f6; color:#fff;" onclick="testConnection()">Kiểm tra kết nối</button>
-        <button class="setup-btn" style="background:#f1f5f9;" onclick="closeSysConfigModal()">Hủy</button>
-        <button class="setup-btn" style="background:#0f172a; color:#fff;" onclick="saveSysConfig()">Lưu cấu hình</button>
+        <button class="setup-btn" id="btnTestConn" style="background:#3b82f6; color:#fff;" data-action="testConnection">Kiểm tra kết nối</button>
+        <button class="setup-btn" style="background:#f1f5f9;" data-action="closeSysConfigModal">Hủy</button>
+        <button class="setup-btn" id="btnSaveConfig" style="background:#0f172a; color:#fff;" data-action="saveSysConfig">Lưu cấu hình</button>
       </div>
     </div>
   </div>

@@ -1,18 +1,28 @@
 [Unit]
 Description=MikroTik Traffic Dashboard
-After=network.target
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=simple
-User=root
+User=traffic-dashboard
+Group=traffic-dashboard
 WorkingDirectory=/opt/traffic-dashboard
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 RestartSec=5
-StandardOutput=syslog
-StandardError=syslog
+TimeoutStopSec=45
+StandardOutput=journal
+StandardError=journal
 SyslogIdentifier=traffic-dashboard
 Environment=NODE_ENV=production
+Environment=DATA_DIR=/var/lib/traffic-dashboard
+StateDirectory=traffic-dashboard
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
 
 [Install]
 WantedBy=multi-user.target

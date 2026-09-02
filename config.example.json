@@ -1,9 +1,7 @@
 {
   "mikrotik": {
     "ip": "192.168.88.1",
-    "user": "admin",
-    "pass": "password",
-    "snmp_community": "public"
+    "snmp_community": "change-this-community"
   },
   "telegram": {
     "bot_token": "",

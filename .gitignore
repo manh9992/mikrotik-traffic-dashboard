@@ -4,3 +4,7 @@ history.json
 hourly.json
 .env
 .DS_Store
+.admin-token
+state.json
+state.json.bak
+*.tmp

@@ -1,12 +1,16 @@
 {
   "name": "traffic-dashboard",
-  "version": "3.0.3",
+  "version": "3.1.0",
   "description": "MikroTik Traffic Dashboard",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test",
+    "check": "node --check server.js && node --check public/app.js"
   },
+  "engines": { "node": ">=22" },
   "dependencies": {
+    "chart.js": "4.5.1",
     "express": "^4.19.2",
     "net-snmp": "^3.26.3"
   }
