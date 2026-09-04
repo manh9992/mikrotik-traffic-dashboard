@@ -1,6 +1,6 @@
 {
   "name": "traffic-dashboard",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "MikroTik Traffic Dashboard",
   "main": "server.js",
   "scripts": {
@@ -8,10 +8,19 @@
     "test": "node --test",
     "check": "node --check server.js && node --check public/app.js"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "chart.js": "4.5.1",
+    "exceljs": "4.4.0",
     "express": "^4.19.2",
     "net-snmp": "^3.26.3"
+  },
+  "overrides": {
+    "qs": "6.16.0",
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
   }
 }

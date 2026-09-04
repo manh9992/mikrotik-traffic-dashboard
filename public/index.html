@@ -58,19 +58,16 @@
           Theo năm
         </button>
 
-        <div class="tab-right">
-          <!-- hourly sub-range -->
-          <div class="date-filter" id="hourlyFilter" style="display:flex;">
-            <input type="date" id="hourlyDate" />
-          </div>
-          <!-- daily sub-range -->
-          <div class="sub-range" id="subDaily" style="display:none;">
-            <button class="range-btn active" data-days="7">7 ngày</button>
-            <button class="range-btn" data-days="14">14 ngày</button>
-            <button class="range-btn" data-days="30">30 ngày</button>
-          </div>
-        </div>
+        <div class="tab-right"><button class="setup-btn primary-btn" id="btnExport">Xuất Excel (.xlsx)</button></div>
       </div>
+      <div class="report-toolbar">
+        <div class="input-group"><label for="reportPreset">Khoảng thời gian</label><select id="reportPreset"></select></div>
+        <div class="input-group"><label for="reportFrom" id="reportFromLabel">Ngày</label><span class="date-control"><input id="reportFrom" type="date"></span></div>
+        <div class="input-group" id="reportToGroup"><label for="reportTo">Đến</label><span class="date-control"><input id="reportTo" type="date"></span></div>
+        <button class="setup-btn" id="btnApplyRange">Áp dụng</button>
+        <details class="wan-picker" id="wanPicker"><summary>Chọn đường truyền</summary><div id="reportWanList"></div><p>Tối đa 32 đường truyền. Có thể chọn WAN lịch sử.</p></details>
+      </div>
+      <p id="reportNote" class="report-note" role="status"></p>
 
       <!-- Hourly Tab -->
       <div class="tab-pane active" id="tabHourly">
@@ -115,12 +112,16 @@
   </main>
 
   <!-- System Config Modal -->
-  <div id="sysConfigModal" class="modal">
+  <div id="sysConfigModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-content config-modal-content">
       <span class="close" data-action="closeSysConfigModal">&times;</span>
-      <h2>Cấu hình Hệ thống</h2>
-      <p>Cập nhật kết nối Router và định nghĩa các đường truyền mạng.</p>
-      
+      <h2 id="settingsTitle">Cấu hình Hệ thống</h2>
+      <p>Quản lý kết nối MikroTik, đường truyền và báo cáo Telegram.</p>
+      <div class="admin-access">
+        <div class="input-group"><label for="cfgAdminToken">Mã quản trị Dashboard</label><input type="password" id="cfgAdminToken" autocomplete="off" placeholder="Nhập mã quản trị để chỉnh sửa"></div>
+        <button class="setup-btn" id="btnLoadSettings" data-action="loadSettings">Mở cấu hình</button>
+      </div>
+      <fieldset id="settingsFields" disabled>
       <div class="config-section">
         <h3>1. Thông tin MikroTik</h3>
         <div class="config-grid">
@@ -132,10 +133,6 @@
             <label for="cfgCommunity">SNMP community (để trống nếu không đổi)</label>
             <input type="password" id="cfgCommunity" autocomplete="off" placeholder="Bắt buộc nhập khi đổi IP" />
           </div>
-          <div class="input-group">
-            <label for="cfgAdminToken">Mã quản trị Dashboard</label>
-            <input type="password" id="cfgAdminToken" autocomplete="off" placeholder="Mã trong .admin-token hoặc DASHBOARD_ADMIN_TOKEN" />
-          </div>
         </div>
       </div>
 
@@ -144,22 +141,49 @@
           <h3>2. Danh sách Đường truyền (Interfaces)</h3>
           <button class="setup-btn" data-action="addInterfaceRow">+ Thêm đường truyền</button>
         </div>
-        <div class="interface-list-header">
-          <div>ID (Mã)</div>
-          <div>Tên hiển thị</div>
-          <div>Màu sắc</div>
-          <div>Tên interface MikroTik</div>
-          <div>Xóa</div>
-        </div>
+        <div class="section-actions"><button class="setup-btn" id="btnDiscover" data-action="discoverInterfaces">Tải danh sách interface</button><span class="muted">Đọc từ router đã lưu. Đổi IP/community cần lưu trước.</span></div>
+        <datalist id="interfaceOptions"></datalist>
         <div id="interfaceList"></div>
+        <p class="muted">Tắt theo dõi vẫn giữ lịch sử. ID được tạo tự động và giữ nguyên khi đổi tên hoặc đổi cổng.</p>
       </div>
-      
+      <div class="config-section section-spaced">
+        <h3>3. Báo cáo Telegram</h3>
+        <label class="check-label"><input type="checkbox" id="tgEnabled"> Bật gửi báo cáo Telegram</label>
+        <div class="config-grid section-spaced">
+          <div class="input-group"><label for="tgToken">Bot token</label><input type="password" id="tgToken" autocomplete="off" placeholder="Nhập Bot token"><small id="tgTokenStatus" class="muted"></small></div>
+          <div class="input-group"><label for="tgChat">Chat ID</label><input type="text" id="tgChat" placeholder="Ví dụ: -1001234567890"></div>
+        </div>
+        <div class="section-actions"><label class="check-label"><input type="checkbox" id="tgDaily"> Báo cáo ngày</label><label class="check-label"><input type="checkbox" id="tgMonthly"> Báo cáo tháng</label></div>
+        <button class="setup-btn" id="btnTelegramTest" data-action="testTelegram">Gửi tin thử</button>
+        <p class="muted">Tin thử gửi đến Bot token/Chat ID đang nhập. Bấm Lưu cấu hình để áp dụng báo cáo tự động. Bật lại báo cáo sẽ tiếp tục gửi bù các kỳ chưa được xác nhận.</p>
+      </div>
+      </fieldset>
       <p id="cfgFeedback" class="error-message" role="status"></p>
       <div style="margin-top: 25px; display:flex; justify-content:flex-end; gap: 15px;">
-        <button class="setup-btn" id="btnTestConn" style="background:#3b82f6; color:#fff;" data-action="testConnection">Kiểm tra kết nối</button>
+        <button class="setup-btn" id="btnTestConn" disabled style="background:#3b82f6; color:#fff;" data-action="testConnection">Kiểm tra kết nối</button>
         <button class="setup-btn" style="background:#f1f5f9;" data-action="closeSysConfigModal">Hủy</button>
-        <button class="setup-btn" id="btnSaveConfig" style="background:#0f172a; color:#fff;" data-action="saveSysConfig">Lưu cấu hình</button>
+        <button class="setup-btn" id="btnSaveConfig" disabled style="background:#0f172a; color:#fff;" data-action="saveSysConfig">Lưu cấu hình</button>
       </div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="modal-content export-modal-content">
+      <button class="close close-button" id="btnCloseExport" aria-label="Đóng">&times;</button>
+      <h2 id="exportTitle">Xuất báo cáo Excel</h2>
+      <p id="exportDescription"></p>
+      <div class="export-includes"><strong>Nội dung file .xlsx</strong><p>Tổng quan và Chi tiết theo khoảng thời gian, đường truyền đang chọn. Ô số có thể tính toán trực tiếp trong Excel.</p></div>
+      <label class="check-label section-spaced"><input type="checkbox" id="includeComparison"> Kèm sheet So sánh</label>
+      <div id="comparisonFields" hidden>
+        <div class="config-grid section-spaced">
+          <div class="input-group"><label for="compareFrom">Kỳ đối chiếu từ</label><span class="date-control"><input id="compareFrom" type="date"></span></div>
+          <div class="input-group" id="compareToGroup"><label for="compareTo">Đến</label><span class="date-control"><input id="compareTo" type="date"></span></div>
+        </div>
+        <label class="check-label section-spaced"><input type="checkbox" id="alignComparison" checked> Giới hạn kỳ đối chiếu đến ngày/giờ tương ứng khi kỳ hiện tại chưa kết thúc</label>
+        <p class="muted">Ngày/giờ hiện tại chưa đủ kỳ. Nếu kỳ đối chiếu bằng 0, phần trăm tăng/giảm sẽ ghi “Không tính được %”.</p>
+      </div>
+      <p id="exportFeedback" class="error-message" role="status"></p>
+      <div class="modal-actions"><button class="setup-btn" id="btnCancelExport">Hủy</button><button class="setup-btn primary-btn" id="btnDownloadExport">Tải file Excel</button></div>
     </div>
   </div>
 

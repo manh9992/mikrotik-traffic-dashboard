@@ -5,10 +5,25 @@
   },
   "telegram": {
     "bot_token": "",
-    "chat_id": ""
+    "chat_id": "",
+    "enabled": false,
+    "daily": true,
+    "monthly": true
   },
   "interfaces": [
-    { "id": "wan1", "label": "WAN 1", "color": "#ff7300", "mk_name": "ether1" },
-    { "id": "wan2", "label": "WAN 2", "color": "#ef4444", "mk_name": "ether2" }
+    {
+      "id": "wan1",
+      "label": "WAN 1",
+      "color": "#ff7300",
+      "mk_name": "ether1",
+      "enabled": true
+    },
+    {
+      "id": "wan2",
+      "label": "WAN 2",
+      "color": "#ef4444",
+      "mk_name": "ether2",
+      "enabled": true
+    }
   ]
 }

@@ -1,14 +1,40 @@
-# MikroTik Traffic Dashboard v3.1.0
+# MikroTik Traffic Dashboard v3.2.0
 
 Dashboard Node.js theo dõi Download/Upload qua SNMP Counter64, có biểu đồ giờ/ngày/tháng/năm và báo cáo Telegram. Số liệu và giao diện dùng múi giờ Việt Nam (`Asia/Ho_Chi_Minh`), độc lập với múi giờ máy chủ và trình duyệt.
 
-[Release v3.1.0](https://github.com/manh9992/mikrotik-traffic-dashboard/releases/tag/v3.1.0) · [English](#english)
+[Release v3.2.0](https://github.com/manh9992/mikrotik-traffic-dashboard/releases/tag/v3.2.0) · [English](#english)
 
-![MikroTik Traffic Dashboard 3.1 — dữ liệu minh họa](screenshot.png)
+![MikroTik Traffic Dashboard 3.2 — dữ liệu minh họa](screenshot.png)
 
 *Ảnh sử dụng dữ liệu minh họa, không phải số liệu của một hệ thống thật.*
 
-## Điểm mới trong 3.1
+## Báo cáo Excel và cấu hình trong 3.2
+
+Bản 3.2 bổ sung xuất `.xlsx` theo cả bốn tab, bộ lọc thời gian, lựa chọn WAN đang theo dõi hoặc WAN lịch sử, và cấu hình Telegram trên giao diện. Bảng giữ màu riêng của từng WAN, cột tổng có màu xanh dễ phân biệt và nút xuất Excel dùng màu xanh nổi bật. Trên điện thoại, bộ lọc tự xếp thành một cột, các tab chia thành lưới 2×2 và ô ngày/tháng không còn tràn khung trên Safari/iOS.
+
+### Xuất Excel
+
+1. Chọn tab **Theo giờ / Theo ngày / Theo tháng / Theo năm**.
+2. Chọn khoảng thời gian hoặc dùng lựa chọn nhanh; bấm **Áp dụng**. Tab giờ chọn một ngày, các tab khác chọn từ/đến.
+3. Trong **Chọn đường truyền**, chọn tối đa 32 WAN. WAN đã tắt theo dõi hoặc bị xóa khỏi cấu hình cũ được đánh dấu **lịch sử**.
+4. Bấm **Xuất Excel (.xlsx)**. File có sheet **Tổng quan** và **Chi tiết**, với ô số thật, ngày/giờ Excel, hàng tổng, bộ lọc và cố định tiêu đề.
+5. Bật **Kèm sheet So sánh** nếu cần; chọn kỳ đối chiếu. Mặc định gợi ý kỳ trước và giới hạn đến ngày/giờ tương ứng nếu kỳ hiện tại chưa kết thúc. Có thể bỏ chọn giới hạn này để so toàn bộ kỳ.
+
+Bảng trên giao diện và file Excel dùng chung cách lọc, cộng số liệu. Báo cáo dùng múi giờ Việt Nam; đơn vị GB được quy đổi như dashboard (1024³ byte). Ô trống/dấu **—** nghĩa là chưa có dữ liệu, không phải lưu lượng bằng 0. Tổng chỉ cộng dữ liệu đã ghi nhận; mất kết nối có thể khiến số liệu thiếu hoặc được dồn vào giờ lấy mẫu tiếp theo. Ngày/giờ đang chạy được ghi rõ **chưa kết thúc kỳ**. Khi kỳ đối chiếu bằng 0, báo cáo không tính tỷ lệ phần trăm.
+
+Báo cáo ngày giới hạn 3.660 ngày/lần; báo cáo tháng/năm giới hạn 100 năm. Các API đọc và xuất Excel dùng cùng phạm vi truy cập với trang dashboard. Để bảo vệ tài nguyên, mỗi máy được tạo tối đa 10 file/phút và máy chủ tạo tối đa 2 file đồng thời.
+
+### Cấu hình trên giao diện
+
+Mở **Hệ thống**, nhập mã quản trị rồi bấm **Mở cấu hình**. Cấu hình riêng chỉ tải sau khi xác thực; community và Bot token đã lưu không được trả về trình duyệt.
+
+- **MikroTik:** đổi IP cần community mới; lưu kết nối trước khi tải danh sách interface hoặc kiểm tra router mới.
+- **Đường truyền:** bấm **Tải danh sách interface**, rồi tìm/chọn tên cổng. ID mới được tạo tự động. Đổi tên/màu vẫn giữ lịch sử; dùng **Đổi cổng, giữ lịch sử** khi thay interface cho cùng một WAN. Tắt **Theo dõi** sẽ dừng lấy mẫu và giữ dữ liệu. Bật lại bắt đầu từ mốc counter mới, không cộng lưu lượng trong thời gian đã tắt.
+- **Telegram:** bật/tắt gửi báo cáo, nhập Bot token/Chat ID, chọn báo cáo ngày/tháng. Để trống Bot token để giữ nguyên token cũ. **Gửi tin thử** gửi một tin riêng đến thông tin đang nhập và không thay đổi cấu hình đã lưu. Bấm **Lưu cấu hình** để áp dụng ngay, không cần restart.
+
+Tắt Telegram hoặc một loại báo cáo sẽ tạm dừng gửi, giữ hàng đợi và các xác nhận. Khi bật lại, các kỳ chưa được xác nhận từ thời điểm kích hoạt bộ báo cáo có thể được gửi bù.
+
+## Các cải tiến nền tảng từ 3.1
 
 - Không reset lặp vào 00:00–00:01 và không cộng tổng hôm trước sang ngày mới khi bỏ lỡ thời điểm nửa đêm.
 - Giữ counter hợp lệ riêng cho Download/Upload khi một chiều SNMP bị lỗi; không thay counter lỗi bằng 0. Dùng uptime và counter discontinuity để nhận biết reset; đối chiếu tên interface và dò lại mapping khi cần.
@@ -20,14 +46,14 @@ Dashboard Node.js theo dõi Download/Upload qua SNMP Counter64, có biểu đồ
 - Một checkpoint thống nhất chứa lịch sử, counter và trạng thái báo cáo; có backup, ghi nguyên tử và không âm thầm xóa dữ liệu khi file hỏng.
 - Poll không chạy chồng nhau, không nhận kết quả của cấu hình cũ sau khi lưu cấu hình mới. Ngày xem trên giao diện tự chuyển qua ngày mới khi đang theo dõi hôm nay.
 - Bỏ nút tạo script MikroTik; căn thẳng hàng các ô cấu hình khi nhãn xuống dòng, có bố cục phù hợp màn hình nhỏ.
-- `body-parser` được cập nhật lên bản đã vá 1.20.6; bổ sung 26 kiểm thử hồi quy cho số liệu, lưu trữ, SNMP, API và Telegram.
+- `body-parser` được cập nhật lên bản đã vá 1.20.6; bổ sung kiểm thử hồi quy cho số liệu, lưu trữ, SNMP, API và Telegram.
 
 ## Cài mới
 
 Yêu cầu Node.js **22 trở lên**, RouterOS có SNMP Counter64 và kết nối UDP 161 từ máy chủ tới router. Không cần REST API hoặc dịch vụ `api`, `api-ssl`, `www` trên router.
 
 ```bash
-git clone --branch v3.1.0 https://github.com/manh9992/mikrotik-traffic-dashboard.git
+git clone https://github.com/manh9992/mikrotik-traffic-dashboard.git
 cd mikrotik-traffic-dashboard
 npm ci
 cp config.example.json config.json
@@ -43,6 +69,10 @@ Bật SNMP trên router, cho phép IP máy chủ đọc UDP 161, sau đó sửa 
 | `interfaces[].mk_name` | Tên cổng trên MikroTik, ví dụ `ether1` hoặc `pppoe-out1` |
 | `interfaces[].label` | Tên hiển thị trên dashboard và Telegram |
 | `interfaces[].color` | Màu dạng `#RRGGBB` |
+| `interfaces[].enabled` | `true` để lấy mẫu; `false` để tạm dừng nhưng vẫn giữ lịch sử |
+| `telegram.enabled` | Bật/tắt toàn bộ báo cáo Telegram |
+| `telegram.daily` | Bật/tắt báo cáo ngày |
+| `telegram.monthly` | Bật/tắt báo cáo tháng |
 
 ```bash
 npm start
@@ -60,7 +90,18 @@ Token bảo vệ thao tác quản trị; trang xem và các API đọc vẫn cô
 
 SNMP v2c truyền community không mã hóa: chỉ dùng trên mạng quản trị tin cậy hoặc qua VPN, giới hạn nguồn bằng IP và chỉ cấp quyền đọc. Hướng dẫn: [MikroTik SNMP](https://help.mikrotik.com/docs/spaces/ROS/pages/8978519/SNMP).
 
-## Nâng cấp từ 3.0.x
+## Nâng cấp lên 3.2
+
+### Từ 3.1
+
+1. Dừng tiến trình và sao lưu mã nguồn, `config.json`, `state.json`, `state.json.bak` cùng `.admin-token`.
+2. Cập nhật mã nguồn, bảo đảm Node.js >=22 rồi chạy lại `npm ci` để cài thư viện tạo file Excel.
+3. Giữ nguyên `config.json`, thư mục dữ liệu và ID interface. Interface chưa có trường `enabled` vẫn được bật; cấu hình Telegram 3.1 chưa có các công tắc mới vẫn giữ lịch gửi ngày/tháng trước đó.
+4. Khởi động lại ứng dụng, kiểm tra trạng thái Online, mở các tab lịch sử và thử xuất một file `.xlsx`.
+
+Định dạng `state.json` tương thích với 3.1. Tắt một WAN chỉ dừng lấy mẫu và giữ lịch sử; khi bật lại, ứng dụng lấy một baseline counter mới để không cộng lưu lượng trong thời gian đã tắt.
+
+### Từ 3.0.x
 
 **Thay đổi cần chú ý:** Node.js >=22, API quản trị cần token, dữ liệu mới lưu trong `state.json`, và service mẫu chuyển từ user `root` sang user riêng với `DATA_DIR=/var/lib/traffic-dashboard`.
 
@@ -87,7 +128,7 @@ Lần bật bộ báo cáo mới bắt đầu từ hôm trước thời điểm 
 
 ## Telegram
 
-Điền `telegram.bot_token` và `telegram.chat_id` trong `config.json`, rồi restart. Để trống cả hai để tắt báo cáo.
+Cấu hình trong **Hệ thống → Báo cáo Telegram** để áp dụng ngay. Nếu chỉnh `config.json` thủ công, restart ứng dụng sau khi thay đổi. Các trường `enabled`, `daily`, `monthly` điều khiển bật/tắt; cấu hình 3.1 cũ không có các trường này vẫn giữ lịch gửi trước đó.
 
 Báo cáo ngày đến hạn sau khi qua 00:00; báo cáo tháng đến hạn từ 00:01 ngày đầu tháng. Scheduler chạy khoảng 30 giây một vòng, gửi tối đa một phần tin nhắn mỗi vòng. SNMP lỗi không làm tắt việc gửi các số liệu đã ghi nhận. Khởi động muộn hoặc mạng Telegram lỗi sẽ gửi bù những báo cáo chưa được xác nhận từ thời điểm kích hoạt bộ báo cáo.
 
@@ -143,12 +184,20 @@ Bộ kiểm thử dùng dữ liệu tạm và mock SNMP/Telegram; HTTP integrati
 
 MikroTik Traffic Dashboard tracks WAN download/upload volume through SNMP Counter64. It provides hourly, daily, monthly and yearly charts, plus Telegram reports. Time buckets use Vietnam time (UTC+7), independently of the server/browser timezone. Chart.js is served locally, so the interface does not require a CDN connection.
 
+### What's new in 3.2
+
+Each Hourly, Daily, Monthly and Yearly tab supports `.xlsx` export. Select a date/month/year range and up to 32 current or archived WANs, then export Overview and Detail worksheets. The optional Comparison sheet supports a custom reference period and an elapsed-period limit. Dates and amounts are native Excel values; totals, frozen headers and filters are included. Empty cells indicate missing observations, not zero traffic. Incomplete periods are labelled and zero reference totals do not produce a percentage change. All timestamps use Vietnam time; GB uses the same 1024³-byte conversion as the dashboard.
+
+Open System settings, enter the administrator token, and unlock settings to load private configuration. Discover interfaces from the saved router and select them by name. Interface IDs are generated automatically and retained when renaming or changing ports. Disabling tracking preserves history; re-enabling starts a fresh counter baseline. Configure Telegram and daily/monthly switches from the same dialog without restarting. A blank bot-token field preserves the saved token. Send Test sends a separate message using the entered destination; Save applies automatic-report settings. Paused reports can catch up when re-enabled. Stored SNMP communities and Telegram tokens are never returned by the settings API.
+
+WAN columns retain their configured colors, total columns use green accents, and Excel actions use a brighter green button. On phones, filters stack into a single column, tabs form a 2×2 grid, and Safari/iOS date and month inputs stay inside the viewport.
+
 ### Quick start
 
 Requires **Node.js 22+** and a MikroTik router with SNMP Counter64 enabled. Allow the dashboard server to read UDP 161 and configure a read-only community. REST API access and router login credentials are not required.
 
 ```bash
-git clone --branch v3.1.0 https://github.com/manh9992/mikrotik-traffic-dashboard.git
+git clone https://github.com/manh9992/mikrotik-traffic-dashboard.git
 cd mikrotik-traffic-dashboard
 npm ci
 cp config.example.json config.json
@@ -158,7 +207,7 @@ npm start
 
 Open `http://<server-ip>:3001`. Administrative POST endpoints require a Bearer token from `DASHBOARD_ADMIN_TOKEN` or the auto-generated, mode-0600 `.admin-token` file in `DATA_DIR`. Paste that token into the administration field in the system settings dialog. Read-only dashboard access remains available to clients that can reach the server; restrict access with your firewall/VPN/proxy and use HTTPS over untrusted networks.
 
-### What changed in 3.1
+### Foundation introduced in 3.1
 
 - Fixed repeated midnight resets, missed rollover windows and incorrect cross-day hourly baselines.
 - Preserve independent RX/TX counters on partial SNMP failures; detect reboot/reset and re-discover changed interface mappings.
@@ -166,11 +215,13 @@ Open `http://<server-ip>:3001`. Administrative POST endpoints require a Bearer t
 - Persistent checkpoints include counters and traffic totals; retain a backup and reject corrupt data instead of silently starting empty.
 - Telegram reports cover configured/history interfaces and use a persistent outbox with retries and acknowledged delivery state.
 - Removed the MikroTik script button and aligned configuration inputs across responsive layouts.
-- Added 26 regression tests and updated the affected `body-parser` dependency.
+- Added regression tests and updated the affected `body-parser` dependency.
 
-### Upgrading and rollback
+### Upgrading to 3.2 and rollback
 
-Stop the old process and back up the application, service definition and data before upgrading. Keep interface IDs unchanged. On first startup without a checkpoint, the app imports the 3.x `history.json` and `hourly.json` files into `state.json`, leaving the original files untouched. Subsequent updates go to `state.json`; `.bak` retains the previous valid checkpoint. Do not delete a checkpoint as a way to reset the app: that can import stale legacy files again.
+From 3.1, stop the process and back up the application, `config.json`, `state.json`, `state.json.bak` and `.admin-token`. Keep the existing data directory and interface IDs, update the source, then run `npm ci` to install the Excel dependency. Node.js 22 or newer is still required. Interfaces without an `enabled` field remain enabled, and legacy Telegram configuration keeps its daily/monthly schedule. The checkpoint format remains compatible with 3.1.
+
+From 3.0.x, keep interface IDs unchanged. On first startup without a checkpoint, the app imports the 3.x `history.json` and `hourly.json` files into `state.json`, leaving the original files untouched. Subsequent updates go to `state.json`; `.bak` retains the previous valid checkpoint. Do not delete a checkpoint as a way to reset the app: that can import stale legacy files again.
 
 The supplied systemd unit runs as `traffic-dashboard` with data in `/var/lib/traffic-dashboard`. Create that service account and move **all existing data and configuration** before enabling the new unit. The first upgrade may repeat yesterday's Telegram report because older releases did not persist delivery receipts.
 
