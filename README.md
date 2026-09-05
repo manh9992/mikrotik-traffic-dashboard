@@ -1,16 +1,16 @@
-# MikroTik Traffic Dashboard v3.2.1
+# MikroTik Traffic Dashboard v3.2.2
 
 Dashboard Node.js theo dõi Download/Upload qua SNMP Counter64, có biểu đồ giờ/ngày/tháng/năm và báo cáo Telegram. Số liệu và giao diện dùng múi giờ Việt Nam (`Asia/Ho_Chi_Minh`), độc lập với múi giờ máy chủ và trình duyệt.
 
-[Release v3.2.1](https://github.com/manh9992/mikrotik-traffic-dashboard/releases/tag/v3.2.1) · [English](#english)
+[Release v3.2.2](https://github.com/manh9992/mikrotik-traffic-dashboard/releases/tag/v3.2.2) · [English](#english)
 
 ![MikroTik Traffic Dashboard 3.2 — dữ liệu minh họa](screenshot.png)
 
 *Ảnh sử dụng dữ liệu minh họa, không phải số liệu của một hệ thống thật.*
 
-## Mẫu Telegram mới trong 3.2.1
+## Mẫu Telegram trong 3.2.2
 
-Báo cáo ngày và tháng trên Telegram được chia thành từng khối rõ ràng. Mỗi WAN có các dòng Download, Upload và Tổng riêng; phần cuối là tổng toàn hệ thống nên không còn xô lệch vì độ dài tên hoặc số liệu. Ngày hiển thị theo `dd/mm/yyyy`, còn kỳ tháng hiển thị theo `mm/yyyy`.
+Bản 3.2.2 khôi phục mẫu Telegram gọn một dòng cho mỗi WAN. Báo cáo tiếp tục hiển thị tổng Download/Upload và tổng cộng toàn hệ thống, dùng `dd/mm/yyyy` cho ngày, `mm/yyyy` cho tháng và kết thúc ngay sau dòng tổng cộng.
 
 Nội dung đã nằm trong hàng đợi trước khi nâng cấp vẫn giữ nguyên mẫu cũ để tránh thay đổi tin nhắn giữa lúc retry. Tất cả báo cáo được tạo sau khi nâng cấp dùng mẫu mới.
 
@@ -190,9 +190,9 @@ Bộ kiểm thử dùng dữ liệu tạm và mock SNMP/Telegram; HTTP integrati
 
 MikroTik Traffic Dashboard tracks WAN download/upload volume through SNMP Counter64. It provides hourly, daily, monthly and yearly charts, plus Telegram reports. Time buckets use Vietnam time (UTC+7), independently of the server/browser timezone. Chart.js is served locally, so the interface does not require a CDN connection.
 
-### Telegram report layout in 3.2.1
+### Telegram report layout in 3.2.2
 
-Daily and monthly Telegram reports now use separate visual blocks for each WAN. Download, Upload, and Total values appear on individual lines, followed by a clearly separated system summary. Daily dates use `dd/mm/yyyy`; monthly periods use `mm/yyyy`. Messages already stored in the persistent outbox retain their original content during retries, while newly generated reports use the new layout.
+Version 3.2.2 restores the compact Telegram layout with one line per WAN. Reports retain combined Download, Upload, and overall totals, use `dd/mm/yyyy` for daily dates and `mm/yyyy` for monthly periods, and end immediately after the overall total. Messages already stored in the persistent outbox retain their original content during retries.
 
 ### What's new in 3.2
 

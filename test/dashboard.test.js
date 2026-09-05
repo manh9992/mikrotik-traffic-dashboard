@@ -163,11 +163,9 @@ test('SNMP socket errors reject once and close session', async () => {
 test('reports include configured and archived interfaces, and split long messages', () => {
   const s = state(); s.history['2026-09-01'] = { wan1: { dl: 1, ul: 2 }, wan3: { dl: 1048576, ul: 0 }, old: { dl: 1, ul: 1 } };
   const text = buildReport(s, 'day:2026-09-01', [...config().interfaces, { id: 'wan3', label: 'VNPT' }]).join('');
-  assert.match(text, /🗓 01\/09\/2026/);
-  assert.match(text, /🌐 VNPT\n⬇️ Download: 1.00 GB\n⬆️ Upload: 0.00 GB\n📦 Tổng: 1.00 GB/);
-  assert.match(text, /🌐 old\n/); assert.doesNotMatch(text, /FPT|Viettel|RB5009/);
-  assert.match(text, /📈 TỔNG TOÀN HỆ THỐNG/);
-  assert.match(buildReport(s, 'month:2026-09', config().interfaces).join(''), /🗓 09\/2026/);
+  assert.match(text, /Báo cáo lưu lượng ngày 01\/09\/2026/);
+  assert.match(text, /VNPT: ⬇ 1.00 GB/); assert.match(text, /old:/); assert.doesNotMatch(text, /FPT|Viettel|RB5009/);
+  assert.match(buildReport(s, 'month:2026-09', config().interfaces).join(''), /Báo cáo lưu lượng tháng 09\/2026/);
   for (let i = 0; i < 200; i++) s.history['2026-09-01']['wan' + i] = { dl: 1, ul: 1 };
   const chunks = buildReport(s, 'day:2026-09-01', config().interfaces);
   assert.ok(chunks.length > 1); assert.ok(chunks.every(c => c.length <= 3500));
@@ -189,7 +187,7 @@ test('month reports catch up after restart, without relying on SNMP or midnight 
   store.state.history['2026-08-31'] = { wan1: { dl: 100, ul: 20 } };
   const messages = [], reporter = new Reporter(store, () => ({ ...config(), telegram: { bot_token: 'fake', chat_id: 'fake' } }), async (c, m) => messages.push(m));
   await reporter.run(time); await reporter.run(time + 30000);
-  assert.equal(messages.length, 2); assert.match(messages[1], /BÁO CÁO LƯU LƯỢNG THÁNG\n🗓 08\/2026/);
+  assert.equal(messages.length, 2); assert.match(messages[1], /tháng 08\/2026/);
 });
 test('HTTP 200 with Telegram ok:false is failure; transport errors settle once', async () => {
   const transport = { request(options, callback) {
