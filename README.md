@@ -1,12 +1,18 @@
-# MikroTik Traffic Dashboard v3.2.0
+# MikroTik Traffic Dashboard v3.2.1
 
 Dashboard Node.js theo dõi Download/Upload qua SNMP Counter64, có biểu đồ giờ/ngày/tháng/năm và báo cáo Telegram. Số liệu và giao diện dùng múi giờ Việt Nam (`Asia/Ho_Chi_Minh`), độc lập với múi giờ máy chủ và trình duyệt.
 
-[Release v3.2.0](https://github.com/manh9992/mikrotik-traffic-dashboard/releases/tag/v3.2.0) · [English](#english)
+[Release v3.2.1](https://github.com/manh9992/mikrotik-traffic-dashboard/releases/tag/v3.2.1) · [English](#english)
 
 ![MikroTik Traffic Dashboard 3.2 — dữ liệu minh họa](screenshot.png)
 
 *Ảnh sử dụng dữ liệu minh họa, không phải số liệu của một hệ thống thật.*
+
+## Mẫu Telegram mới trong 3.2.1
+
+Báo cáo ngày và tháng trên Telegram được chia thành từng khối rõ ràng. Mỗi WAN có các dòng Download, Upload và Tổng riêng; phần cuối là tổng toàn hệ thống nên không còn xô lệch vì độ dài tên hoặc số liệu. Ngày hiển thị theo `dd/mm/yyyy`, còn kỳ tháng hiển thị theo `mm/yyyy`.
+
+Nội dung đã nằm trong hàng đợi trước khi nâng cấp vẫn giữ nguyên mẫu cũ để tránh thay đổi tin nhắn giữa lúc retry. Tất cả báo cáo được tạo sau khi nâng cấp dùng mẫu mới.
 
 ## Báo cáo Excel và cấu hình trong 3.2
 
@@ -90,7 +96,7 @@ Token bảo vệ thao tác quản trị; trang xem và các API đọc vẫn cô
 
 SNMP v2c truyền community không mã hóa: chỉ dùng trên mạng quản trị tin cậy hoặc qua VPN, giới hạn nguồn bằng IP và chỉ cấp quyền đọc. Hướng dẫn: [MikroTik SNMP](https://help.mikrotik.com/docs/spaces/ROS/pages/8978519/SNMP).
 
-## Nâng cấp lên 3.2
+## Nâng cấp lên 3.2.x
 
 ### Từ 3.1
 
@@ -183,6 +189,10 @@ Bộ kiểm thử dùng dữ liệu tạm và mock SNMP/Telegram; HTTP integrati
 ## English
 
 MikroTik Traffic Dashboard tracks WAN download/upload volume through SNMP Counter64. It provides hourly, daily, monthly and yearly charts, plus Telegram reports. Time buckets use Vietnam time (UTC+7), independently of the server/browser timezone. Chart.js is served locally, so the interface does not require a CDN connection.
+
+### Telegram report layout in 3.2.1
+
+Daily and monthly Telegram reports now use separate visual blocks for each WAN. Download, Upload, and Total values appear on individual lines, followed by a clearly separated system summary. Daily dates use `dd/mm/yyyy`; monthly periods use `mm/yyyy`. Messages already stored in the persistent outbox retain their original content during retries, while newly generated reports use the new layout.
 
 ### What's new in 3.2
 
