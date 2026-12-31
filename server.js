@@ -71,7 +71,7 @@ function createDashboard(options = {}) {
   app.get('/api/config', (req, res) => res.json({ mikrotik: { ip: '' }, interfaces: activeInterfaces(config), timezone: 'Asia/Ho_Chi_Minh' }));
   app.post('/api/admin/settings', (req, res) => res.json({ mikrotik: { ip: config.mikrotik.ip }, interfaces: config.interfaces, telegram: {
     enabled: config.telegram?.enabled ?? !!(config.telegram?.bot_token && config.telegram?.chat_id),
-    daily: config.telegram?.daily !== false, monthly: config.telegram?.monthly !== false,
+    daily: config.telegram?.daily !== false, monthly: config.telegram?.monthly !== false, yearly: config.telegram?.yearly === true,
     tokenConfigured: !!config.telegram?.bot_token, chat_id: config.telegram?.chat_id || ''
   } }));
   app.post('/api/config', (req, res) => {

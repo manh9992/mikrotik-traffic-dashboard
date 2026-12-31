@@ -13,13 +13,7 @@ function showError(message = '') {
   $('errorBanner').hidden = !message;
 }
 
-function kbToHuman(kb) {
-  if (kb === 0) return '0 MB';
-  if (kb < 1024) return kb.toFixed(0) + ' KB';
-  if (kb < 1024 * 1024) return (kb / 1024).toFixed(1) + ' MB';
-  return (kb / (1024 * 1024)).toFixed(2) + ' GB';
-}
-function kbToGbNum(kb) { return kb / (1024 * 1024); }
+const { KB_PER_GB, formatTraffic: kbToHuman, formatLargeTraffic } = TrafficUnits;
 
 const MONTH_VI = ['Th.1','Th.2','Th.3','Th.4','Th.5','Th.6','Th.7','Th.8','Th.9','Th.10','Th.11','Th.12'];
 const $ = id => document.getElementById(id);
@@ -148,14 +142,14 @@ function renderWanPicker() {
 function renderReport(report) {
   const type = report.type, labels = report.rows.map(r => formatPeriod(type, r.key));
   const datasets = report.interfaces.flatMap(i => ['dl', 'ul'].map((direction, index) => ({
-    label: `${i.label} ${index ? '↑' : '↓'}`, data: report.rows.map(r => r.values[i.id] ? r.values[i.id][direction] / 1048576 : null),
+    label: `${i.label} ${index ? '↑' : '↓'}`, data: report.rows.map(r => r.values[i.id] ? r.values[i.id][direction] / KB_PER_GB : null),
     backgroundColor: hexToRgba(i.color, index ? 0.25 : 0.75), borderColor: i.color, borderWidth: 1, borderRadius: 3
   })));
   if (charts[type]) { charts[type].data = { labels, datasets }; charts[type].update('none'); }
   else charts[type] = new Chart($(type + 'Chart'), { type: 'bar', data: { labels, datasets }, options: {
     responsive: true, animation: false, interaction: { mode: 'index', intersect: false },
-    plugins: { tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y?.toFixed(3)} GB` } } },
-    scales: { y: { beginAtZero: true, ticks: { callback: v => v + ' GB' } }, x: { ticks: { maxTicksLimit: 16 } } }
+    plugins: { tooltip: { callbacks: { label: c => c.parsed.y == null ? '' : ` ${c.dataset.label}: ${formatLargeTraffic(c.parsed.y * KB_PER_GB, 3)}` } } },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => formatLargeTraffic(v * KB_PER_GB, null) } }, x: { ticks: { maxTicksLimit: 16 } } }
   } });
   renderReportTable(report);
   const total = report.totals.reduce((n, t) => n + t.dl + t.ul, 0);
@@ -274,6 +268,7 @@ async function loadSettings() {
     savedInterfaces = data.interfaces; $('cfgIp').value = data.mikrotik.ip; $('interfaceList').replaceChildren();
     data.interfaces.forEach(i => addInterfaceRow(i));
     $('tgEnabled').checked = data.telegram.enabled; $('tgDaily').checked = data.telegram.daily; $('tgMonthly').checked = data.telegram.monthly;
+    $('tgYearly').checked = data.telegram.yearly;
     $('tgChat').value = data.telegram.chat_id; $('tgToken').value = '';
     $('tgTokenStatus').textContent = data.telegram.tokenConfigured ? 'Đã lưu token. Để trống để giữ nguyên.' : 'Chưa lưu token.';
     $('tgToken').placeholder = data.telegram.tokenConfigured ? '•••••••• · để trống nếu không đổi' : 'Nhập Bot token';
@@ -317,7 +312,12 @@ async function discoverInterfaces() {
   } catch (e) { if (epoch === modalEpoch) $('cfgFeedback').textContent = e.message; }
   finally { button.disabled = false; button.textContent = 'Tải danh sách interface'; }
 }
-function telegramInput() { return { enabled: $('tgEnabled').checked, daily: $('tgDaily').checked, monthly: $('tgMonthly').checked, bot_token: $('tgToken').value.trim(), chat_id: $('tgChat').value.trim() }; }
+function telegramInput() {
+  return {
+    enabled: $('tgEnabled').checked, daily: $('tgDaily').checked, monthly: $('tgMonthly').checked,
+    yearly: $('tgYearly').checked, bot_token: $('tgToken').value.trim(), chat_id: $('tgChat').value.trim()
+  };
+}
 async function saveSysConfig() {
   if (!settingsLoaded) return;
   const button = $('btnSaveConfig'), epoch = modalEpoch; button.disabled = true;

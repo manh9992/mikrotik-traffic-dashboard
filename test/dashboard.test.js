@@ -9,6 +9,7 @@ const { validateConfig, mergeConfig } = require('../lib/config');
 const { dayKey, applySample, getToday, getHourly, getHistory } = require('../lib/traffic');
 const { SnmpClient, OID } = require('../lib/snmp');
 const { Reporter, sendTelegram, buildReport } = require('../lib/reports');
+const { KB_PER_GB, formatTraffic, formatLargeTraffic } = require('../public/traffic-units');
 const { createDashboard } = require('../server');
 const NOW = Date.parse('2026-09-02T05:00:00Z');
 const TOKEN = 'review-test-token-with-at-least-32-characters';
@@ -170,6 +171,25 @@ test('reports include configured and archived interfaces, and split long message
   const chunks = buildReport(s, 'day:2026-09-01', config().interfaces);
   assert.ok(chunks.length > 1); assert.ok(chunks.every(c => c.length <= 3500));
 });
+test('dashboard and Telegram switch to TB at 1024 GB, including combined totals', () => {
+  const threshold = 1024 * KB_PER_GB;
+  assert.equal(formatTraffic(1023.99 * KB_PER_GB), '1023.99 GB');
+  assert.equal(formatTraffic(threshold), '1.00 TB');
+  assert.equal(formatLargeTraffic(threshold, null), '1.00 TB');
+  assert.equal(formatLargeTraffic(threshold * 1.5, 3), '1.50 TB');
+  assert.equal(formatTraffic(512 * 1024), '512.0 MB');
+
+  const s = state();
+  s.history['2026-09-01'] = {
+    wan1: { dl: threshold, ul: 512 * KB_PER_GB },
+    wan2: { dl: 512 * KB_PER_GB, ul: 512 * KB_PER_GB }
+  };
+  for (const period of ['day:2026-09-01', 'month:2026-09', 'year:2026']) {
+    const report = buildReport(s, period, config().interfaces).join('');
+    assert.match(report, /WAN 1: ⬇ 1\.00 TB  ⬆ 512\.00 GB/);
+    assert.match(report, /📦 Tổng: ⬇ 1\.50 TB  ⬆ 1\.00 TB\n💾 Tổng cộng: 2\.50 TB/);
+  }
+});
 test('Telegram failure is retried after backoff, and acknowledged reports survive restart', async t => {
   const dir = tempDir(t), store = new Store(dir, NOW), c = { ...config(), telegram: { bot_token: 'fake', chat_id: 'fake' } };
   store.state.history['2026-09-01'] = { wan1: { dl: 100, ul: 20 } };
@@ -188,6 +208,56 @@ test('month reports catch up after restart, without relying on SNMP or midnight 
   const messages = [], reporter = new Reporter(store, () => ({ ...config(), telegram: { bot_token: 'fake', chat_id: 'fake' } }), async (c, m) => messages.push(m));
   await reporter.run(time); await reporter.run(time + 30000);
   assert.equal(messages.length, 2); assert.match(messages[1], /tháng 08\/2026/);
+});
+test('yearly Telegram reports become due at 00:02 Vietnam time and sum only the previous calendar year', async t => {
+  const due = Date.parse('2026-12-31T17:02:00Z');
+  const dir = tempDir(t), store = new Store(dir, due - 60000);
+  const GB = 1048576;
+  store.state.history = {
+    '2025-12-31': { wan1: { dl: 100 * GB, ul: 0 } },
+    '2026-01-01': { wan1: { dl: GB, ul: 2 * GB } },
+    '2026-12-31': { wan1: { dl: 3 * GB, ul: GB }, archived: { dl: 2 * GB, ul: 0 } },
+    '2027-01-01': { wan1: { dl: 100 * GB, ul: 0 } }
+  };
+  store.state.catalog.archived = { label: 'WAN cũ', color: '#123456' };
+  const c = { ...config(), telegram: { bot_token: 'fake', chat_id: 'fake', daily: false, monthly: false, yearly: true } };
+  const messages = [];
+  const send = async (_, message) => messages.push(message);
+  const reporter = new Reporter(store, () => c, send);
+  assert.equal((await reporter.run(due - 1)).sent, 0);
+  assert.equal((await reporter.run(due)).sent, 1);
+  assert.deepEqual(messages, [
+    '📊 Báo cáo lưu lượng năm 2026\n' +
+    '🌐 WAN 1: ⬇ 4.00 GB  ⬆ 3.00 GB\n' +
+    '🌐 WAN cũ: ⬇ 2.00 GB  ⬆ 0.00 GB\n' +
+    '📦 Tổng: ⬇ 6.00 GB  ⬆ 3.00 GB\n' +
+    '💾 Tổng cộng: 9.00 GB\n'
+  ]);
+  const restarted = new Store(dir, due + 30000);
+  assert.equal(restarted.state.reports.sent['year:2026'], due);
+  assert.equal((await new Reporter(restarted, () => c, send).run(due + 30000)).sent, 0);
+});
+test('yearly Telegram reports catch up after downtime and pause retries while switched off', async t => {
+  const time = Date.parse('2027-01-02T08:00:00+07:00');
+  const dir = tempDir(t), store = new Store(dir, time - 3 * 86400000);
+  store.state.history['2026-12-31'] = { wan1: { dl: 1048576, ul: 0 } };
+  const c = { ...config(), telegram: { bot_token: 'fake', chat_id: 'fake', daily: false, monthly: false } };
+  let attempts = 0;
+  const send = async () => { if (++attempts === 1) throw new Error('Connection failed'); };
+  const reporter = new Reporter(store, () => c, send);
+  assert.equal((await reporter.run(time)).sent, 0);
+  assert.equal(attempts, 0);
+  c.telegram.yearly = true;
+  assert.equal((await reporter.run(time)).error, 'Connection failed');
+  const restarted = new Store(dir, time + 30000);
+  assert.equal(restarted.state.reports.pending['year:2026'].attempts, 1);
+  const retry = new Reporter(restarted, () => c, send);
+  c.telegram.yearly = false;
+  assert.equal((await retry.run(time + 30000)).sent, 0);
+  assert.equal(attempts, 1);
+  c.telegram.yearly = true;
+  assert.equal((await retry.run(time + 30000)).sent, 1);
+  assert.equal(attempts, 2);
 });
 test('HTTP 200 with Telegram ok:false is failure; transport errors settle once', async () => {
   const transport = { request(options, callback) {

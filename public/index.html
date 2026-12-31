@@ -153,7 +153,12 @@
           <div class="input-group"><label for="tgToken">Bot token</label><input type="password" id="tgToken" autocomplete="off" placeholder="Nhập Bot token"><small id="tgTokenStatus" class="muted"></small></div>
           <div class="input-group"><label for="tgChat">Chat ID</label><input type="text" id="tgChat" placeholder="Ví dụ: -1001234567890"></div>
         </div>
-        <div class="section-actions"><label class="check-label"><input type="checkbox" id="tgDaily"> Báo cáo ngày</label><label class="check-label"><input type="checkbox" id="tgMonthly"> Báo cáo tháng</label></div>
+        <div class="section-actions">
+          <label class="check-label"><input type="checkbox" id="tgDaily"> Báo cáo ngày</label>
+          <label class="check-label"><input type="checkbox" id="tgMonthly"> Báo cáo tháng</label>
+          <label class="check-label"><input type="checkbox" id="tgYearly" aria-describedby="tgYearlySchedule"> Báo cáo năm</label>
+        </div>
+        <p class="muted" id="tgYearlySchedule">Gửi tổng kết năm trước lúc 00:02 ngày 01/01 (giờ Việt Nam).</p>
         <button class="setup-btn" id="btnTelegramTest" data-action="testTelegram">Gửi tin thử</button>
         <p class="muted">Tin thử gửi đến Bot token/Chat ID đang nhập. Bấm Lưu cấu hình để áp dụng báo cáo tự động. Bật lại báo cáo sẽ tiếp tục gửi bù các kỳ chưa được xác nhận.</p>
       </div>
@@ -187,6 +192,7 @@
     </div>
   </div>
 
+  <script src="traffic-units.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -83,6 +83,7 @@ test('settings, discovery and test message are protected; secrets never leave se
   for (const route of ['/api/admin/settings', '/api/interfaces', '/api/telegram/test']) assert.equal((await request(route, {}, '')).status, 401);
   assert.equal(messages(), 0); assert.equal(lists(), 0);
   const settings = await (await request('/api/admin/settings', {})).json();
+  assert.equal(settings.telegram.yearly, false);
   assert.equal(settings.telegram.tokenConfigured, true); assert.equal(settings.telegram.bot_token, undefined); assert.equal(settings.mikrotik.snmp_community, undefined);
   assert.equal((await request('/api/interfaces', { ip: '198.51.100.1' })).status, 400); assert.equal(lists(), 0);
   assert.equal((await (await request('/api/interfaces', {})).json()).interfaces.length, 2);
@@ -90,11 +91,15 @@ test('settings, discovery and test message are protected; secrets never leave se
 });
 test('Telegram changes apply immediately, blank token preserves secret, invalid save is atomic', async t => {
   const { request, dir } = await api(t);
-  const c = config(); const body = { ...c, telegram: { enabled: false, daily: false, monthly: true, bot_token: '', chat_id: '-1001234567890' } };
+  const c = config(); const body = { ...c, telegram: { enabled: false, daily: false, monthly: true, yearly: true, bot_token: '', chat_id: '-1001234567890' } };
   assert.equal((await request('/api/config', body)).status, 200);
   const saved = fs.readFileSync(path.join(dir, 'config.json'), 'utf8');
   assert.equal(JSON.parse(saved).telegram.bot_token, BOT);
-  assert.equal((await (await request('/api/admin/settings', {})).json()).telegram.daily, false);
+  assert.equal(JSON.parse(saved).telegram.yearly, true);
+  const settings = await (await request('/api/admin/settings', {})).json();
+  assert.equal(settings.telegram.daily, false);
+  assert.equal(settings.telegram.yearly, true);
+  assert.equal((await request('/api/config', { ...body, telegram: { ...body.telegram, yearly: 'false' } })).status, 400);
   body.telegram.bot_token = 'invalid'; assert.equal((await request('/api/config', body)).status, 400);
   assert.equal(fs.readFileSync(path.join(dir, 'config.json'), 'utf8'), saved);
   assert.equal((await request('/api/trigger-telegram', {})).status, 400);

@@ -8,7 +8,8 @@
     "chat_id": "",
     "enabled": false,
     "daily": true,
-    "monthly": true
+    "monthly": true,
+    "yearly": false
   },
   "interfaces": [
     {

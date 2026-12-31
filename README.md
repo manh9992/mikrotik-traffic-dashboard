@@ -1,18 +1,19 @@
-# MikroTik Traffic Dashboard v3.2.2
+# MikroTik Traffic Dashboard v3.2.3
 
 Dashboard Node.js theo dõi Download/Upload qua SNMP Counter64, có biểu đồ giờ/ngày/tháng/năm và báo cáo Telegram. Số liệu và giao diện dùng múi giờ Việt Nam (`Asia/Ho_Chi_Minh`), độc lập với múi giờ máy chủ và trình duyệt.
 
-[Release v3.2.2](https://github.com/manh9992/mikrotik-traffic-dashboard/releases/tag/v3.2.2) · [English](#english)
+[Release v3.2.3](https://github.com/manh9992/mikrotik-traffic-dashboard/releases/tag/v3.2.3) · [English](#english)
 
 ![MikroTik Traffic Dashboard 3.2 — dữ liệu minh họa](screenshot.png)
 
 *Ảnh sử dụng dữ liệu minh họa, không phải số liệu của một hệ thống thật.*
 
-## Mẫu Telegram trong 3.2.2
+## Điểm mới trong 3.2.3
 
-Bản 3.2.2 khôi phục mẫu Telegram gọn một dòng cho mỗi WAN. Báo cáo tiếp tục hiển thị tổng Download/Upload và tổng cộng toàn hệ thống, dùng `dd/mm/yyyy` cho ngày, `mm/yyyy` cho tháng và kết thúc ngay sau dòng tổng cộng.
+- **Báo cáo Telegram năm:** gửi tổng kết năm dương lịch vừa kết thúc từ 00:02 ngày 01/01 theo giờ Việt Nam, cùng mẫu một dòng mỗi WAN như báo cáo tháng. Bật trong **Hệ thống → Báo cáo Telegram → Báo cáo năm** rồi lưu cấu hình.
+- **Tự đổi đơn vị:** thẻ tổng, bảng, biểu đồ và báo cáo Telegram ngày, tháng, năm hiển thị TB cho các giá trị từ 1024 GB trở lên. File Excel dùng GB để tính toán.
 
-Nội dung đã nằm trong hàng đợi trước khi nâng cấp vẫn giữ nguyên mẫu cũ để tránh thay đổi tin nhắn giữa lúc retry. Tất cả báo cáo được tạo sau khi nâng cấp dùng mẫu mới.
+Tin Telegram đã vào hàng đợi giữ nguyên nội dung khi gửi lại sau lỗi. Quy đổi TB áp dụng cho các báo cáo mới tạo.
 
 ## Báo cáo Excel và cấu hình trong 3.2
 
@@ -26,7 +27,7 @@ Bản 3.2 bổ sung xuất `.xlsx` theo cả bốn tab, bộ lọc thời gian, 
 4. Bấm **Xuất Excel (.xlsx)**. File có sheet **Tổng quan** và **Chi tiết**, với ô số thật, ngày/giờ Excel, hàng tổng, bộ lọc và cố định tiêu đề.
 5. Bật **Kèm sheet So sánh** nếu cần; chọn kỳ đối chiếu. Mặc định gợi ý kỳ trước và giới hạn đến ngày/giờ tương ứng nếu kỳ hiện tại chưa kết thúc. Có thể bỏ chọn giới hạn này để so toàn bộ kỳ.
 
-Bảng trên giao diện và file Excel dùng chung cách lọc, cộng số liệu. Báo cáo dùng múi giờ Việt Nam; đơn vị GB được quy đổi như dashboard (1024³ byte). Ô trống/dấu **—** nghĩa là chưa có dữ liệu, không phải lưu lượng bằng 0. Tổng chỉ cộng dữ liệu đã ghi nhận; mất kết nối có thể khiến số liệu thiếu hoặc được dồn vào giờ lấy mẫu tiếp theo. Ngày/giờ đang chạy được ghi rõ **chưa kết thúc kỳ**. Khi kỳ đối chiếu bằng 0, báo cáo không tính tỷ lệ phần trăm.
+Bảng trên giao diện và file Excel dùng chung cách lọc, cộng số liệu. Báo cáo dùng múi giờ Việt Nam. Dashboard và Telegram tự hiển thị TB từ 1024 GB trở lên. File Excel giữ cột số theo GB (1024³ byte) để tính toán. Ô trống/dấu **—** nghĩa là chưa có dữ liệu, không phải lưu lượng bằng 0. Tổng chỉ cộng dữ liệu đã ghi nhận; mất kết nối có thể khiến số liệu thiếu hoặc được dồn vào giờ lấy mẫu tiếp theo. Ngày/giờ đang chạy được ghi rõ **chưa kết thúc kỳ**. Khi kỳ đối chiếu bằng 0, báo cáo không tính tỷ lệ phần trăm.
 
 Báo cáo ngày giới hạn 3.660 ngày/lần; báo cáo tháng/năm giới hạn 100 năm. Các API đọc và xuất Excel dùng cùng phạm vi truy cập với trang dashboard. Để bảo vệ tài nguyên, mỗi máy được tạo tối đa 10 file/phút và máy chủ tạo tối đa 2 file đồng thời.
 
@@ -36,7 +37,7 @@ Mở **Hệ thống**, nhập mã quản trị rồi bấm **Mở cấu hình**.
 
 - **MikroTik:** đổi IP cần community mới; lưu kết nối trước khi tải danh sách interface hoặc kiểm tra router mới.
 - **Đường truyền:** bấm **Tải danh sách interface**, rồi tìm/chọn tên cổng. ID mới được tạo tự động. Đổi tên/màu vẫn giữ lịch sử; dùng **Đổi cổng, giữ lịch sử** khi thay interface cho cùng một WAN. Tắt **Theo dõi** sẽ dừng lấy mẫu và giữ dữ liệu. Bật lại bắt đầu từ mốc counter mới, không cộng lưu lượng trong thời gian đã tắt.
-- **Telegram:** bật/tắt gửi báo cáo, nhập Bot token/Chat ID, chọn báo cáo ngày/tháng. Để trống Bot token để giữ nguyên token cũ. **Gửi tin thử** gửi một tin riêng đến thông tin đang nhập và không thay đổi cấu hình đã lưu. Bấm **Lưu cấu hình** để áp dụng ngay, không cần restart.
+- **Telegram:** bật/tắt gửi báo cáo, nhập Bot token/Chat ID, chọn báo cáo ngày, tháng hoặc năm. Để trống Bot token để giữ nguyên token cũ. **Gửi tin thử** gửi một tin riêng đến thông tin đang nhập và không thay đổi cấu hình đã lưu. Bấm **Lưu cấu hình** để áp dụng ngay, không cần restart.
 
 Tắt Telegram hoặc một loại báo cáo sẽ tạm dừng gửi, giữ hàng đợi và các xác nhận. Khi bật lại, các kỳ chưa được xác nhận từ thời điểm kích hoạt bộ báo cáo có thể được gửi bù.
 
@@ -79,6 +80,7 @@ Bật SNMP trên router, cho phép IP máy chủ đọc UDP 161, sau đó sửa 
 | `telegram.enabled` | Bật/tắt toàn bộ báo cáo Telegram |
 | `telegram.daily` | Bật/tắt báo cáo ngày |
 | `telegram.monthly` | Bật/tắt báo cáo tháng |
+| `telegram.yearly` | Bật/tắt báo cáo năm, mặc định tắt |
 
 ```bash
 npm start
@@ -97,6 +99,10 @@ Token bảo vệ thao tác quản trị; trang xem và các API đọc vẫn cô
 SNMP v2c truyền community không mã hóa: chỉ dùng trên mạng quản trị tin cậy hoặc qua VPN, giới hạn nguồn bằng IP và chỉ cấp quyền đọc. Hướng dẫn: [MikroTik SNMP](https://help.mikrotik.com/docs/spaces/ROS/pages/8978519/SNMP).
 
 ## Nâng cấp lên 3.2.x
+
+### Từ 3.2.2 lên 3.2.3
+
+Dừng dịch vụ và sao lưu thư mục ứng dụng cùng thư mục dữ liệu. Cập nhật mã nguồn, chạy `npm ci` rồi khởi động lại với thư mục dữ liệu hiện có. Bật **Báo cáo năm** trong cài đặt Telegram nếu muốn nhận tổng kết. Nếu quay lại 3.2.2 sau khi hệ thống đã tạo báo cáo năm, khôi phục checkpoint từ bản sao lưu trước nâng cấp vì 3.2.2 chưa đọc được mục báo cáo năm.
 
 ### Từ 3.1
 
@@ -134,9 +140,11 @@ Lần bật bộ báo cáo mới bắt đầu từ hôm trước thời điểm 
 
 ## Telegram
 
-Cấu hình trong **Hệ thống → Báo cáo Telegram** để áp dụng ngay. Nếu chỉnh `config.json` thủ công, restart ứng dụng sau khi thay đổi. Các trường `enabled`, `daily`, `monthly` điều khiển bật/tắt; cấu hình 3.1 cũ không có các trường này vẫn giữ lịch gửi trước đó.
+Cấu hình trong **Hệ thống → Báo cáo Telegram** để áp dụng ngay. Nếu chỉnh `config.json` thủ công, restart ứng dụng sau khi thay đổi. `enabled` điều khiển toàn bộ báo cáo. `daily`, `monthly` và `yearly` điều khiển từng loại. Cấu hình cũ mặc định tắt báo cáo năm.
 
 Báo cáo ngày đến hạn sau khi qua 00:00; báo cáo tháng đến hạn từ 00:01 ngày đầu tháng. Scheduler chạy khoảng 30 giây một vòng, gửi tối đa một phần tin nhắn mỗi vòng. SNMP lỗi không làm tắt việc gửi các số liệu đã ghi nhận. Khởi động muộn hoặc mạng Telegram lỗi sẽ gửi bù những báo cáo chưa được xác nhận từ thời điểm kích hoạt bộ báo cáo.
+
+Báo cáo năm tổng kết năm dương lịch vừa kết thúc, theo mẫu báo cáo tháng và đến hạn lúc **00:02 ngày 01/01 theo giờ Việt Nam**. Nếu dashboard không chạy đúng giờ, lần chạy tiếp theo sẽ gửi báo cáo năm gần nhất đã đến hạn nếu có dữ liệu và báo cáo chưa được xác nhận.
 
 Hàng đợi lưu nội dung cố định và tiến độ từng phần tin nhắn. Chỉ đánh dấu đã gửi khi HTTP thành công **và** Telegram trả `ok: true`. Lỗi được retry tăng dần, có tôn trọng `retry_after`. Endpoint `POST /api/trigger-telegram` cũng dùng hàng đợi này và cần Bearer token, không gửi lặp báo cáo đã xác nhận.
 
@@ -190,15 +198,18 @@ Bộ kiểm thử dùng dữ liệu tạm và mock SNMP/Telegram; HTTP integrati
 
 MikroTik Traffic Dashboard tracks WAN download/upload volume through SNMP Counter64. It provides hourly, daily, monthly and yearly charts, plus Telegram reports. Time buckets use Vietnam time (UTC+7), independently of the server/browser timezone. Chart.js is served locally, so the interface does not require a CDN connection.
 
-### Telegram report layout in 3.2.2
+### What's new in 3.2.3
 
-Version 3.2.2 restores the compact Telegram layout with one line per WAN. Reports retain combined Download, Upload, and overall totals, use `dd/mm/yyyy` for daily dates and `mm/yyyy` for monthly periods, and end immediately after the overall total. Messages already stored in the persistent outbox retain their original content during retries.
+- **Yearly Telegram reports.** Enable **Báo cáo năm** (Yearly report) in Telegram settings to receive the previous calendar year's totals from 00:02 on January 1, Vietnam time. The report uses the monthly one-line-per-WAN layout and can catch up after downtime when data is available.
+- **Automatic TB display.** Dashboard summary cards, tables, charts, and new daily, monthly, and yearly Telegram reports display totals of 1024 GB or more in TB. Excel columns use GB for calculations.
+
+Queued Telegram messages retain their original content during retries.
 
 ### What's new in 3.2
 
-Each Hourly, Daily, Monthly and Yearly tab supports `.xlsx` export. Select a date/month/year range and up to 32 current or archived WANs, then export Overview and Detail worksheets. The optional Comparison sheet supports a custom reference period and an elapsed-period limit. Dates and amounts are native Excel values; totals, frozen headers and filters are included. Empty cells indicate missing observations, not zero traffic. Incomplete periods are labelled and zero reference totals do not produce a percentage change. All timestamps use Vietnam time; GB uses the same 1024³-byte conversion as the dashboard.
+Each Hourly, Daily, Monthly and Yearly tab supports `.xlsx` export. Select a date/month/year range and up to 32 current or archived WANs, then export Overview and Detail worksheets. The optional Comparison sheet supports a custom reference period and an elapsed-period limit. Dates and amounts are native Excel values; totals, frozen headers and filters are included. Empty cells indicate missing observations, not zero traffic. Incomplete periods are labelled and zero reference totals do not produce a percentage change. All timestamps use Vietnam time. Dashboard and Telegram values switch to TB at 1024 GB. Excel columns use GB (1024³ bytes) for calculations.
 
-Open System settings, enter the administrator token, and unlock settings to load private configuration. Discover interfaces from the saved router and select them by name. Interface IDs are generated automatically and retained when renaming or changing ports. Disabling tracking preserves history; re-enabling starts a fresh counter baseline. Configure Telegram and daily/monthly switches from the same dialog without restarting. A blank bot-token field preserves the saved token. Send Test sends a separate message using the entered destination; Save applies automatic-report settings. Paused reports can catch up when re-enabled. Stored SNMP communities and Telegram tokens are never returned by the settings API.
+Open System settings, enter the administrator token, and unlock settings to load private configuration. Discover interfaces from the saved router and select them by name. Interface IDs are generated automatically and retained when renaming or changing ports. Disabling tracking preserves history; re-enabling starts a fresh counter baseline. Configure Telegram and its daily, monthly, and yearly switches from the same dialog without restarting. A blank bot-token field preserves the saved token. Send Test sends a separate message using the entered destination; Save applies automatic-report settings. Paused reports can catch up when re-enabled. Stored SNMP communities and Telegram tokens are never returned by the settings API.
 
 WAN columns retain their configured colors, total columns use green accents, and Excel actions use a brighter green button. On phones, filters stack into a single column, tabs form a 2×2 grid, and Safari/iOS date and month inputs stay inside the viewport.
 
@@ -227,7 +238,9 @@ Open `http://<server-ip>:3001`. Administrative POST endpoints require a Bearer t
 - Removed the MikroTik script button and aligned configuration inputs across responsive layouts.
 - Added regression tests and updated the affected `body-parser` dependency.
 
-### Upgrading to 3.2 and rollback
+### Upgrading to 3.2.x and rollback
+
+From 3.2.2, stop the service and back up the application and data directory. Update the source, run `npm ci`, and restart with the existing data directory. Turn on yearly reports in Telegram settings if you want them. When rolling back to 3.2.2 after a yearly report has been queued or sent, restore the pre-upgrade checkpoint because 3.2.2 cannot read yearly report entries.
 
 From 3.1, stop the process and back up the application, `config.json`, `state.json`, `state.json.bak` and `.admin-token`. Keep the existing data directory and interface IDs, update the source, then run `npm ci` to install the Excel dependency. Node.js 22 or newer is still required. Interfaces without an `enabled` field remain enabled, and legacy Telegram configuration keeps its daily/monthly schedule. The checkpoint format remains compatible with 3.1.
 
